@@ -137,10 +137,10 @@ module l2_current_engine
   assign w_raddr = {kidx, jidx};
 
   sync_rom #(.WIDTH(WEIGHT_WIDTH), .DEPTH(L2_WEIGHT_DEPTH), .ADDR_WIDTH(L2_WEIGHT_ADDR_WIDTH),
-             .INIT_FILE(L2_WEIGHT_FILE)) u_w2 (.clk(clk), .addr(w_raddr), .data(w_data));
+             .INIT_FILE("C:/Users/Sarim/Project1/fpga/mem/layer2_weights.mem")) u_w2 (.clk(clk), .addr(w_raddr), .data(w_data));
 
   sync_rom #(.WIDTH(BIAS_WIDTH), .DEPTH(L2_BIAS_DEPTH), .ADDR_WIDTH(L2_BIAS_ADDR_WIDTH),
-             .INIT_FILE(L2_BIAS_FILE)) u_b2 (.clk(clk), .addr(kidx), .data(bias_data));
+             .INIT_FILE("C:/Users/Sarim/Project1/fpga/mem/layer2_bias.mem")) u_b2 (.clk(clk), .addr(kidx), .data(bias_data));
 
   // ---- accumulator ------------------------------------------------------------------------
   logic acc_result_valid;

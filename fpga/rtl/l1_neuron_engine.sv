@@ -148,10 +148,10 @@ module l1_neuron_engine
       .read_addr(pix_raddr), .read_data(pix_data));
 
   sync_rom #(.WIDTH(WEIGHT_WIDTH), .DEPTH(L1_WEIGHT_DEPTH), .ADDR_WIDTH(AW),
-             .INIT_FILE(L1_WEIGHT_FILE)) u_w1 (.clk(clk), .addr(w_raddr), .data(w_data));
+             .INIT_FILE("C:/Users/Sarim/Project1/fpga/mem/layer1_weights.mem")) u_w1 (.clk(clk), .addr(w_raddr), .data(w_data));
 
   sync_rom #(.WIDTH(BIAS_WIDTH), .DEPTH(L1_BIAS_DEPTH), .ADDR_WIDTH(L1_BIAS_ADDR_WIDTH),
-             .INIT_FILE(L1_BIAS_FILE)) u_b1 (.clk(clk), .addr(nidx), .data(bias_data));
+             .INIT_FILE("C:/Users/Sarim/Project1/fpga/mem/layer1_bias.mem")) u_b1 (.clk(clk), .addr(nidx), .data(bias_data));
 
   // ---- MAC ------------------------------------------------------------------------
   logic mac_load_bias, mac_valid;
