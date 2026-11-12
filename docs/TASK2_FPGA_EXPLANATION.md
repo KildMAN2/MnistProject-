@@ -1038,9 +1038,9 @@ data keeps that value until edge N+1, even if addr changes in between
 The future controller must therefore delay `valid` (and any pixel read from a
 separate RAM) so that the pixel, the weight and `valid` fed to `l1_mac` belong to
 the same index. The ROM interface is `clk`, `addr[ADDR_WIDTH-1:0]`,
-`data[WIDTH-1:0]` with parameters `WIDTH`, `DEPTH`, `ADDR_WIDTH`, `INIT_FILE`.
-It is vendor-neutral inferred memory: no `RAMB36`, `altsyncram`, XPM or M10K
-primitive is used.
+`data[WIDTH-1:0]` with parameters `WIDTH`, `DEPTH`, `ADDR_WIDTH`, `INIT_FILE`
+and `INIT_MIF`. Simulation uses a generic inferred memory; Quartus 17 synthesis
+uses an `altsyncram` Cyclone V ROM with a clocked address and unregistered output.
 
 **11. Signed interpretation.** The ROM output is raw bits (not declared signed).
 Consumers interpret them explicitly, e.g. `$signed(data)` for the 16-bit weight
@@ -1111,13 +1111,21 @@ addresses checks the old value before every edge and the new value after it.
 the testbench fails with 16,669 failures, proving the latency check catches an
 early read.
 
-**Memory-inference note.** The 200,704 x 16 L1 weight ROM is about 3.2 Mbit, so
-it must map to block RAM (not LUT ROM); a synchronous read with no reset and a
-single address is the form tools infer as BRAM. The target device is still
-open, and the total needs roughly 100 36-kbit blocks. `$readmemh` initialisation
-works in simulation and in Vivado/Quartus, but the path to the `.mem` files must
-be set by the synthesis project (the package uses `../mem/...`, relative to the
-simulation directory).
+**Quartus ROM initialization.** The 200,704 x 16 L1 weight ROM is about 3.2
+Mbit. Quartus 17 defines `ALTERA_RESERVED_QIS` and uses the `altsyncram` M10K
+implementation in `sync_rom`; normal ModelSim runs retain the `$readmemh`
+model. Run `py -3 fpga/scripts/mem_to_mif.py` from the repository root after
+updating the `.mem` files, then use `py -3 fpga/scripts/mem_to_mif.py --check`
+to check all addresses. The engine instances currently use absolute paths under
+`C:/Users/Sarim/Project1/fpga/mem` for both formats; update them if the repository
+is moved. The selected Cyclone V must have enough M10K capacity for all ROMs and
+other memories. No additional output register is used.
+
+`tb_quartus_rom.sv` checks every ROM address and verifies that the output holds
+between clock edges. Run it from `fpga/tb` with the usual `snn_params_pkg.sv`
+and `sync_rom.sv` compilation. To test the Quartus branch in ModelSim, compile
+Quartus 17's `quartus/eda/sim_lib/altera_mf.v` into the simulation library first,
+then compile `sync_rom.sv` with `+define+ALTERA_RESERVED_QIS`.
 
 # RTL Milestone 5 — One Layer-1 Neuron Engine
 
@@ -2111,4 +2119,3 @@ failure count.
 9. Add an argmax tie test vector. **RESOLVED — Milestone 11** (the real all-255 image and
    directed tie cases verify the lowest-index tie rule).
 10. (Resolved) The repository reorganization and the LIF correction are on `origin/main`.
-
